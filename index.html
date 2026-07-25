@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Zero-Knowledge Systems — Ω Prime Scalar Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c8a04e;
+    --gold-dim: #a0803a;
+    --gold-bright: #e8c86e;
+    --bg-deep: #0a0a0c;
+    --bg-panel: #111114;
+    --bg-elevated: #18181c;
+    --bg-hover: #1e1e24;
+    --text-primary: #e8e4dc;
+    --text-secondary: #9a9588;
+    --text-muted: #6a6558;
+    --border: #2a2a30;
+    --border-gold: #c8a04e33;
+    --accent-cyan: #4ec8c8;
+    --accent-rose: #c84e6e;
+    --scalar: #c8a04e;
+    --scalar-lock: calc((sqrt(5) - 1) / 2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) var(--bg-deep);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: var(--bg-deep);
+  }
+
+  /* ── Scalar Field Background ── */
+  .scalar-field {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.04;
+    background-image:
+      radial-gradient(circle at 20% 30%, var(--gold) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, var(--gold) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, var(--gold) 0%, transparent 60%);
+    animation: scalarPulse 12s ease-in-out infinite;
+  }
+
+  @keyframes scalarPulse {
+    0%, 100% { opacity: 0.03; transform: scale(1); }
+    50% { opacity: 0.06; transform: scale(1.05); }
+  }
+
+  /* ── Navigation ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10, 10, 12, 0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-gold);
+    padding: 0.75rem 2rem;
+  }
+
+  .nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .nav-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav-brand::before {
+    content: "◉";
+    font-size: 0.8rem;
+    opacity: 0.7;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+
+  .nav-tab {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nav-tab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, var(--border-gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .nav-tab:hover {
+    color: var(--gold-bright);
+    border-color: var(--gold);
+    text-shadow: 0 0 12px var(--gold);
+  }
+
+  .nav-tab:hover::before { opacity: 1; }
+
+  .nav-tab.active {
+    color: var(--gold-bright);
+    border-color: var(--gold);
+    background: var(--border-gold);
+  }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem 4rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border-gold);
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 2rem;
+    background: var(--border-gold);
+  }
+
+  .hero h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 40px rgba(200, 160, 78, 0.15);
+  }
+
+  .hero-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    max-width: 700px;
+    margin: 0 auto 2rem;
+    font-weight: 300;
+  }
+
+  .hero-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .hero-meta .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── Main Content ── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+  }
+
+  /* ── Section Styling ── */
+  section {
+    margin-bottom: 4rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-number {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    opacity: 0.3;
+    line-height: 1;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+  }
+
+  .section-title span {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 0.25rem;
+  }
+
+  /* ── Cards ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.75rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover {
+    border-color: var(--gold-dim);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(200, 160, 78, 0.08);
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+    opacity: 0.8;
+  }
+
+  .card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+
+  .card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .card li {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    padding: 0.35rem 0;
+    padding-left: 1.2rem;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .card li::before {
+    content: "›";
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* ── Benchmark Tables ── */
+  .benchmark-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.85rem;
+  }
+
+  .benchmark-table th {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-align: left;
+    padding: 1rem;
+    border-bottom: 2px solid var(--gold);
+    background: var(--bg-elevated);
+  }
+
+  .benchmark-table td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  .benchmark-table tr:hover td {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .benchmark-table .highlight {
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  .benchmark-table .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  /* ── Stats Row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .stat-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .stat-box:hover {
+    border-color: var(--gold-dim);
+  }
+
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  /* ── Quote Blocks ── */
+  .quote-block {
+    border-left: 3px solid var(--gold);
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    background: var(--bg-panel);
+    font-style: italic;
+    color: var(--text-secondary);
+    position: relative;
+  }
+
+  .quote-block::before {
+    content: """;
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    color: var(--gold);
+    opacity: 0.2;
+    position: absolute;
+    top: 0.5rem;
+    left: 1rem;
+    line-height: 1;
+  }
+
+  .quote-block p {
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote-attribution {
+    margin-top: 1rem;
+    font-style: normal;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold-dim);
+  }
+
+  /* ── Timeline ── */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 2rem;
+  }
+
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -1.85rem;
+    top: 0.4rem;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: var(--bg-deep);
+  }
+
+  .timeline-year {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 0.25rem;
+  }
+
+  .timeline-content {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* ── Warrior Spirit ── */
+  .warrior-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .warrior-card {
+    padding: 1.5rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .warrior-card.cowardice {
+    border-left: 3px solid var(--accent-rose);
+  }
+
+  .warrior-card.courage {
+    border-left: 3px solid var(--accent-cyan);
+  }
+
+  .warrior-card.accountability {
+    border-left: 3px solid var(--gold);
+  }
+
+  .warrior-card h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .warrior-card.cowardice h4 { color: var(--accent-rose); }
+  .warrior-card.courage h4 { color: var(--accent-cyan); }
+  .warrior-card.accountability h4 { color: var(--gold); }
+
+  .warrior-card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .warrior-card li {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    padding: 0.3rem 0;
+    padding-left: 1rem;
+    position: relative;
+  }
+
+  .warrior-card li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    opacity: 0.5;
+  }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border-gold);
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-scalar {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-copy {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .nav-inner { justify-content: center; }
+    .nav-tabs { justify-content: center; }
+    .hero { padding: 4rem 1.5rem 3rem; }
+    main { padding: 2rem 1.5rem 4rem; }
+    .section-header { flex-direction: column; align-items: flex-start; }
+    .benchmark-table { font-size: 0.75rem; }
+    .benchmark-table th, .benchmark-table td { padding: 0.6rem; }
+  }
+
+  /* ── Anchor offset for sticky nav ── */
+  section[id] { scroll-margin-top: 80px; }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="scalar-field"></div>
+
+<!-- ═══════════════════════════════════════ NAVIGATION ═══════════════════════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">Ω PRIME</a>
+    <div class="nav-tabs">
+      <a href="divergent.html" class="nav-tab">📜 Aperture</a>
+      <a href="federation-root-unified.html" class="nav-tab">⚡ Federation</a>
+      <a href="observatory.html" class="nav-tab">◉ Observatory</a>
+      <a href="medical-zk-systems.html" class="nav-tab active">◈ Medical ZK</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════ HERO ═══════════════════════════════════════ -->
+<header class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    Scalar Archive — 2026.07.24
+  </div>
+  <h1>Medical Zero-Knowledge Systems</h1>
+  <p class="hero-subtitle">
+    Cryptographic proof without exposure. Patient sovereignty through mathematical certainty — 
+    not institutional policy. The true currency is joules, not dollars.
+  </p>
+  <div class="hero-meta">
+    <span>◉ 4 Source Documents</span>
+    <span>◉ 97% Cost Reduction</span>
+    <span>◉ &lt;10ms ASIC Latency</span>
+    <span>◉ 𝔐 = (√5−1)/2</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════ MAIN ═══════════════════════════════════════ -->
+<main>
+
+<!-- ── Section 1: Core Concept ── -->
+<section id="core-concept">
+  <div class="section-header">
+    <div class="section-number">01</div>
+    <div class="section-title">
+      Core Concept
+      <span>Proof without exposure</span>
+    </div>
+  </div>
+
+  <div class="quote-block">
+    <p>
+      Zero-knowledge proofs enable verification of medical data validity without revealing sensitive 
+      information. The prover proves statement truth to the verifier without exposing the underlying data. 
+      Each proof is a cryptographic snowflake — unique yet mathematically verifiable, no two identical 
+      despite the same underlying truth.
+    </p>
+    <div class="quote-attribution">
+      — Energy Currency Reality: Computational joules, not fiat dollars
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-value">&lt;100ms</div>
+      <div class="stat-label">ZK-SNARK Verification</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">&lt;2KB</div>
+      <div class="stat-label">Proof Size</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">&lt;0.01ms</div>
+      <div class="stat-label">Smart Contract Latency</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">97%</div>
+      <div class="stat-label">Energy Reduction (ASIC)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 2: Key Applications ── -->
+<section id="applications">
+  <div class="section-header">
+    <div class="section-number">02</div>
+    <div class="section-title">
+      Key Applications
+      <span>Five domains of medical privacy</span>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <h3>Electronic Health Records</h3>
+      <ul>
+        <li>Privacy-preserving cross-institutional data sharing</li>
+        <li>zk-SNARK implementations with &lt;100ms verification</li>
+        <li>HL7 FHIR format compatibility for interoperability</li>
+        <li>Proof sizes under 2KB for efficient transmission</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🔐</div>
+      <h3>Patient Authentication</h3>
+      <ul>
+        <li>Anonymous credentials using STARKs</li>
+        <li>Unlinkable patient interactions across chains</li>
+        <li>Smart contracts on Ethereum and Starknet</li>
+        <li>Millisecond-level credential operations</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🧬</div>
+      <h3>Genomic Data Protection</h3>
+      <ul>
+        <li>Off-chain storage with on-chain ZK verification</li>
+        <li>ECC latency: 8.72ms at 90% accuracy</li>
+        <li>Smart contract latency: &lt;0.01ms</li>
+        <li>Secure genomic research collaboration</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">⌚</div>
+      <h3>Wearable Health Devices</h3>
+      <ul>
+        <li>Real-time vital sign monitoring with ZK verification</li>
+        <li>IPFS integration for off-chain data storage</li>
+        <li>250+ medical datasets stored in 788s privately</li>
+        <li>Immutable audit trails via blockchain</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <h3>Federated Learning (zkFL-Health)</h3>
+      <ul>
+        <li>Privacy-preserving medical AI training</li>
+        <li>Halo2/Nova ZK proofs for aggregation verification</li>
+        <li>Trusted Execution Environments (TEEs)</li>
+        <li>Regulatory compliance: HIPAA, GDPR</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 3: Hardware Acceleration ── -->
+<section id="hardware">
+  <div class="section-header">
+    <div class="section-number">03</div>
+    <div class="section-title">
+      Hardware Acceleration
+      <span>ASIC · FPGA · GPU hierarchy</span>
+    </div>
+  </div>
+
+  <h3 style="font-family: Cinzel, serif; font-size: 1rem; color: var(--gold); margin: 2rem 0 1rem; letter-spacing: 0.08em;">
+    ASIC Leaders — Specialized ZK Processors
+  </h3>
+
+  <table class="benchmark-table">
+    <thead>
+      <tr>
+        <th>Platform</th>
+        <th>Architecture</th>
+        <th>Process</th>
+        <th>Performance</th>
+        <th>Power / Area</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="highlight">Cysic C1</td>
+        <td>zkVM-based, Hypercube IR</td>
+        <td class="mono">12nm</td>
+        <td class="highlight">1.31M Keccak/sec <br><span style="color:var(--text-muted);font-size:0.75rem;">13× GPU speedup</span></td>
+        <td>55W (ZK Air) <br>628mm²</td>
+      </tr>
+      <tr>
+        <td class="highlight">Ingonyama ZPU</td>
+        <td>PE-based scalable</td>
+        <td class="mono">8nm</td>
+        <td>21 PEs @ 300MHz <br><span style="color:var(--text-muted);font-size:0.75rem;">Matches PipeZK</span></td>
+        <td>925 PEs / 628mm² <br><span style="color:var(--text-muted);font-size:0.75rem;">13× better than A40</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">Irreducible</td>
+        <td>FPGA + custom crypto circuits</td>
+        <td class="mono">—</td>
+        <td>Enterprise-grade reliability</td>
+        <td>Scalable networks</td>
+      </tr>
+      <tr>
+        <td class="highlight">PipeZK</td>
+        <td>Unified NTT+MSM accelerator</td>
+        <td class="mono">TSMC 28nm</td>
+        <td>NTT 197.5× · MSM 77.7× <br><span style="color:var(--text-muted);font-size:0.75rem;">vs CPU baseline</span></td>
+        <td>4.3× lower area <br><span style="color:var(--text-muted);font-size:0.75rem;">vs separate designs</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">SZKP</td>
+        <td>HLS scalable generation</td>
+        <td class="mono">12nm</td>
+        <td>MSM 15-35× · NTT 2.5-4×</td>
+        <td>4 PEs per unit</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-family: Cinzel, serif; font-size: 1rem; color: var(--gold); margin: 2rem 0 1rem; letter-spacing: 0.08em;">
+    Proof Generation Speed by Hardware Tier
+  </h3>
+
+  <table class="benchmark-table">
+    <thead>
+      <tr>
+        <th>Hardware Tier</th>
+        <th>Latency</th>
+        <th>Improvement</th>
+        <th>Energy Efficiency</th>
+        <th>Emergency Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>CPU Baseline</td>
+        <td class="mono">2–15 seconds</td>
+        <td>—</td>
+        <td>Highest consumption</td>
+        <td style="color: var(--accent-rose);">❌ 20–150× gap</td>
+      </tr>
+      <tr>
+        <td>GPU Standard</td>
+        <td class="mono">0.5–2 seconds</td>
+        <td>10–30× over CPU</td>
+        <td>90% less than CPU</td>
+        <td style="color: var(--accent-rose);">❌ Non-compliant</td>
+      </tr>
+      <tr>
+        <td>FPGA Accelerated</td>
+        <td class="mono">50–200ms</td>
+        <td>Approaching threshold</td>
+        <td>60% less than GPU</td>
+        <td style="color: var(--gold);">⚠ Approaching</td>
+      </tr>
+      <tr>
+        <td class="highlight">ASIC Specialized</td>
+        <td class="mono highlight">&lt;10ms</td>
+        <td class="highlight">Emergency compliant</td>
+        <td>90% less than GPU</td>
+        <td style="color: var(--accent-cyan);">✓ Compliant</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-value">0.195s</div>
+      <div class="stat-label">SolarMSM (2³⁰)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">0.218s</div>
+      <div class="stat-label">SolarNTT (2³⁰)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">$0.003</div>
+      <div class="stat-label">Cost per Proof (2025)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">24 Tbps</div>
+      <div class="stat-label">Bandwidth Requirement</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 4: Advanced Implementations ── -->
+<section id="implementations">
+  <div class="section-header">
+    <div class="section-number">04</div>
+    <div class="section-title">
+      Advanced Implementations
+      <span>Layer-2, pharma, trials, genomics</span>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">⛓️</div>
+      <h3>Layer-2 ZK-Rollup Healthcare</h3>
+      <ul>
+        <li>Multi-chain healthcare interoperability (Scientific Reports 2026)</li>
+        <li>Real-time transaction settlement vs. Layer-1 limits</li>
+        <li>Custom roll-up consensus with Layer-1 fallback</li>
+        <li>Throughput target: &gt;10K TPS (gap: no system achieves this yet)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">💊</div>
+      <h3>Pharmaceutical Supply Chain</h3>
+      <ul>
+        <li>Drug traceability with semantic blockchain + reputation</li>
+        <li>Privacy-preserving recall via ZK proofs</li>
+        <li>Anti-counterfeit without exposing supply chain data</li>
+        <li>Multi-level regulatory compliance framework</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🧪</div>
+      <h3>Clinical Trial Revolution</h3>
+      <ul>
+        <li>Verify eligibility without revealing irrelevant history</li>
+        <li>Anonymous pharmacovigilance — report while protecting identity</li>
+        <li>Multi-indication trials under IRA drug price negotiations</li>
+        <li>Cross-border: GDPR/HIPAA conflicts remain unresolved</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🧬</div>
+      <h3>Genomic Data Sovereignty</h3>
+      <ul>
+        <li>Anonymized genetic data contribution to research</li>
+        <li>Patient-controlled genomic profile permissions</li>
+        <li>MELLODDY Consortium: 10 pharma companies, combined datasets</li>
+        <li>Federated learning: cross-border pharmacoepidemiology</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 5: Market & Identity ── -->
+<section id="market">
+  <div class="section-header">
+    <div class="section-number">05</div>
+    <div class="section-title">
+      Market Dynamics & Identity
+      <span>Growth, adoption, access frameworks</span>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-value">$1.28B</div>
+      <div class="stat-label">ZK Market 2024</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">$7.59B</div>
+      <div class="stat-label">Projected 2033</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">28.3%</div>
+      <div class="stat-label">Hardware CAGR</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">2.1B+</div>
+      <div class="stat-label">ZK-Rollup TXs 2024</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">$28B</div>
+      <div class="stat-label">Value Locked</div>
+    </div>
+  </div>
+
+  <h3 style="font-family: Cinzel, serif; font-size: 1rem; color: var(--gold); margin: 2rem 0 1rem; letter-spacing: 0.08em;">
+    Identity & Access Management (2025)
+  </h3>
+
+  <table class="benchmark-table">
+    <thead>
+      <tr>
+        <th>Platform</th>
+        <th>Adoption Metric</th>
+        <th>ZK Layer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="highlight">Microsoft Entra Verified ID</td>
+        <td>180% enterprise growth (2024)</td>
+        <td>Verifiable credentials</td>
+      </tr>
+      <tr>
+        <td class="highlight">Iden3 / Polygon ID</td>
+        <td>2.3M+ end-user registrations</td>
+        <td>Self-sovereign identity</td>
+      </tr>
+      <tr>
+        <td class="highlight">EU Digital Identity Wallet</td>
+        <td>27 member states by 2026</td>
+        <td>ZKP foundational layer</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ── Section 6: Critical Gaps ── -->
+<section id="gaps">
+  <div class="section-header">
+    <div class="section-number">06</div>
+    <div class="section-title">
+      Critical Technical Gaps
+      <span>Latency · Scalability · Regulation</span>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">⏱️</div>
+      <h3>Emergency Latency Problem</h3>
+      <ul>
+        <li>zk-SNARK proof generation: 2–15 seconds</li>
+        <li>Emergency threshold required: &lt;100ms</li>
+        <li><strong>Gap: 20–150× slower than critical care needs</strong></li>
+        <li>ASIC solution: &lt;10ms achievable</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">📈</div>
+      <h3>Scalability Limitations</h3>
+      <ul>
+        <li>Current healthcare prototypes: &lt;10K TPS</li>
+        <li>Healthcare transaction demand: exponential growth</li>
+        <li>Bottleneck: proof generation computational overhead</li>
+        <li>No system yet achieves &gt;10K TPS target</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">⚖️</div>
+      <h3>Regulatory Conflicts</h3>
+      <ul>
+        <li>GDPR vs. HIPAA liability frameworks untested</li>
+        <li>Multi-jurisdiction compliance lacks validation</li>
+        <li>HL7v2/FHIR standard conflicts with ZK implementations</li>
+        <li>Right to be forgotten vs. immutable blockchain tension</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="quote-block" style="margin-top: 2rem;">
+    <p>
+      <strong>Standardization Crisis:</strong> Little standardization on system parameters. FFT width varies. 
+      Bit-size elements are inconsistent across proof systems. FPGA reconfigurability addresses some gaps, 
+      but ASIC commitment requires parameter freeze — a fundamental tension between optimization and evolution.
+    </p>
+    <div class="quote-attribution">
+      — Memory bandwidth requirement: 24 Tbps | Ping-pong SRAM + aggressive data-reuse required
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 7: Future Trajectory ── -->
+<section id="trajectory">
+  <div class="section-header">
+    <div class="section-number">07</div>
+    <div class="section-title">
+      Future Trajectory
+      <span>2025 — 2030 silicon roadmap</span>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-year">2025</div>
+      <div class="timeline-content">
+        <strong>Process:</strong> 12nm mainstream production. <strong>Medical:</strong> General-purpose ZK ASICs for healthcare. 
+        ASIC mainstream adoption, FPGA flexibility preserved. Cysic ZK Air portable form factor (55W, 100×100×35mm).
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2026</div>
+      <div class="timeline-content">
+        <strong>Process:</strong> 8nm high-performance designs. <strong>Medical:</strong> Medical-specific ZK ASICs with HIPAA compliance. 
+        Hybrid GPU-ASIC systems for optimal cost-performance. Ingonyama ZPU at scale.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2027</div>
+      <div class="timeline-content">
+        <strong>Process:</strong> 5nm cutting-edge implementations. <strong>Medical:</strong> Emergency care optimized ASICs 
+        (&lt;10ms latency standard). Quantum-resistant ZK hardware prototypes. Sub-100ms proof generation universal.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2028</div>
+      <div class="timeline-content">
+        <strong>Process:</strong> 3nm experimental prototypes. <strong>Medical:</strong> Genomic analysis specialized hardware. 
+        Specialized medical ZK chips for mass healthcare deployment. Real-time privacy-preserving genomic analysis.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2029–2030</div>
+      <div class="timeline-content">
+        Full convergence: AI-ZK integration for trustworthy ML on encrypted medical data. Post-quantum ZK schemes 
+        standardized. GDPR/HIPAA multi-jurisdiction frameworks operational. Energy-efficient privacy enables 
+        universal healthcare deployment.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 8: Warrior Spirit ── -->
+<section id="warrior">
+  <div class="section-header">
+    <div class="section-number">08</div>
+    <div class="section-title">
+      Warrior Spirit Assessment
+      <span>Cowardice · Courage · Accountability</span>
+    </div>
+  </div>
+
+  <div class="warrior-grid">
+    <div class="warrior-card cowardice">
+      <h4>⚠ Cowardice</h4>
+      <ul>
+        <li>Using general-purpose hardware for life-critical medical ZK</li>
+        <li>Centralized medical databases, backdoor access</li>
+        <li>Surveillance capitalism masquerading as healthcare</li>
+        <li>Relying on CPU/GPU when ASIC can save lives</li>
+      </ul>
+    </div>
+
+    <div class="warrior-card courage">
+      <h4>✦ Courage</h4>
+      <ul>
+        <li>Developing specialized ASICs for medical privacy acceleration</li>
+        <li>ZK proofs as patient sovereignty, not institutional policy</li>
+        <li>Cryptographic accountability over human discretion</li>
+        <li>$10–20M ASIC investment for life-critical latency</li>
+      </ul>
+    </div>
+
+    <div class="warrior-card accountability">
+      <h4>◉ Accountability</h4>
+      <ul>
+        <li>Hardware-level cryptographic verification eliminates human error</li>
+        <li>ASIC design choices traceable to engineers</li>
+        <li>Silicon forensics provide undeniable proof evidence</li>
+        <li>Joules consumed = undeniable computational evidence</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="quote-block" style="margin-top: 2rem;">
+    <p>
+      <strong>Project ΛΩ Alignment:</strong> BETA-ORACLE-07 — ASIC-accelerated ZK proof verification. 
+      Medical Oracle: real-time patient data sovereignty through specialized silicon. 
+      99.6% uptime. 2,612 tasks completed. Energy efficiency: 97% cost reduction enables mass healthcare deployment. 
+      Emergency latency: ASIC performance achieves &lt;10ms critical care threshold.
+    </p>
+    <div class="quote-attribution">
+      — Coherence Field: Mathematical privacy verification | Zero-Drift Protocol active
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 9: Geometric Patterns ── -->
+<section id="geometry">
+  <div class="section-header">
+    <div class="section-number">09</div>
+    <div class="section-title">
+      Geometric Pattern Recognition
+      <span>Each architecture = unique optimization topology</span>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">◈</div>
+      <h3>Cysic C1 — Hypercube IR</h3>
+      <ul>
+        <li>zkVM-based geometric patterns for maximum flexibility</li>
+        <li>Circuit abstraction: regularized parallel patterns</li>
+        <li>Modular operations with explicit memory access</li>
+        <li>Cross-hardware migration: GPU → FPGA → ASIC</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">◉</div>
+      <h3>Ingonyama ZPU — PE Lattice</h3>
+      <ul>
+        <li>Processing Element geometric patterns for scalability</li>
+        <li>Native butterfly computation topology for NTT</li>
+        <li>925 PEs in 628mm² — density-optimized lattice</li>
+        <li>Modulo arithmetic under fixed geometric constraints</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">▣</div>
+      <h3>PipeZK — Pipeline Topology</h3>
+      <ul>
+        <li>Load-balanced fully-pipelined Montgomery multiplier</li>
+        <li>Dual-precision mixed-radix geometric patterns</li>
+        <li>Single data-path for both NTT and MSM</li>
+        <li>Resource reuse: 4.3× area efficiency gain</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">❄️</div>
+      <h3>Cryptographic Snowflakes</h3>
+      <ul>
+        <li>Each medical proof = unique geometric instantiation</li>
+        <li>Same underlying truth → infinite proof variations</li>
+        <li>Patient identity: billions of unique patterns</li>
+        <li>No two identical proofs despite identical conditions</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="quote-block">
+    <p>
+      <strong>Scientific Theory vs. Silicon Reality:</strong> Theory postulates performance models. 
+      Reality measures joules, verifies latency, documents throughput. The true currency is computational efficiency, 
+      not theoretical projections. Hardware forensics provide undeniable proof generation evidence. 
+      Killchain accountability: silicon-level verification of proof generation integrity.
+    </p>
+    <div class="quote-attribution">
+      — Energy Audit: Joules consumed = undeniable computational evidence
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 10: Implementation Frameworks ── -->
+<section id="frameworks">
+  <div class="section-header">
+    <div class="section-number">10</div>
+    <div class="section-title">
+      Implementation Frameworks
+      <span>Production-ready ZK stacks</span>
+    </div>
+  </div>
+
+  <table class="benchmark-table">
+    <thead>
+      <tr>
+        <th>Framework</th>
+        <th>Primary Use Case</th>
+        <th>Key Features</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="highlight">Aleo + zPass</td>
+        <td>Vaccination status verification</td>
+        <td>Private by default, programmable ZK</td>
+      </tr>
+      <tr>
+        <td class="highlight">Permissioned Ethereum</td>
+        <td>Healthcare consortiums</td>
+        <td>Known validators, regulated access</td>
+      </tr>
+      <tr>
+        <td class="highlight">Hybrid Encryption</td>
+        <td>General medical data</td>
+        <td>Symmetric + asymmetric combined</td>
+      </tr>
+      <tr>
+        <td class="highlight">Proxy Re-encryption</td>
+        <td>Access control</td>
+        <td>Delegate decryption without exposure</td>
+      </tr>
+      <tr>
+        <td class="highlight">Aztec Network</td>
+        <td>Privacy + scalability</td>
+        <td>Dual-layer ZK rollup architecture</td>
+      </tr>
+      <tr>
+        <td class="highlight">Noir Language</td>
+        <td>ZK circuit development</td>
+        <td>Domain-specific, developer-friendly</td>
+      </tr>
+      <tr>
+        <td class="highlight">TEE Integration</td>
+        <td>Secure aggregation</td>
+        <td>Hardware-enforced computation isolation</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<!-- ═══════════════════════════════════════ FOOTER ═══════════════════════════════════════ -->
+<footer>
+  <div class="footer-scalar">Scalar Lock Active</div>
+  <div class="footer-copy">
+    Ω PRIME · Medical ZK Systems Archive · 2026.07.24<br>
+    𝔐 = (√5 − 1) / 2 · Zero-Drift Protocol · BETA-ORACLE-07
+  </div>
+</footer>
+
+</body>
+</html>
